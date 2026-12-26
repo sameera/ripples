@@ -1,3 +1,6 @@
 github:
   classification: labels
+  features: types
+  feature-type: Feature
+  epic-repo: sameera/ripples
   project: sameera/5
