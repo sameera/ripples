@@ -23,6 +23,10 @@ Bedrock AgentCore) are dropped. Older issues, `docs/product/roadmap-mvp.md` and
   already running; it is not built yet.
 - Updates will go to Raiden's `POST /updates`. Today the skill still builds a Teams report and
   sends nothing. [#49](https://github.com/sameera/ripples/issues/49) replaces that.
+- Features are GitHub issues of type `Feature` (`.nexus/config/settings.yml` sets
+  `github.features: types`), one per folder under `docs/features/`. An epic or stub names its
+  feature issue in its own body; list one with `nexus feature-issue epics --feature <N>` rather
+  than reading a README's epic list.
 
 ## Development
 
