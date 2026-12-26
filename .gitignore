@@ -2,6 +2,7 @@
 # Kept on purpose for diagnosis; never committed.
 *.pre
 
-.nexus/tmp
+.nexus/tmp/
+.nexus/config/*.local.yml
 
 .tmp/

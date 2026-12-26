@@ -1,9 +1,9 @@
-# DSU pilot skill
+# The /dsu skill
 
 A Claude Code skill that helps an engineer write their daily stand-up (Wins, Blockers, Risks,
-Next Steps) for pasting into Microsoft Teams. It is Ripples' first validation step: it applies the
-MVP substance rubric ([roadmap](../../docs/product/roadmap-mvp.md#the-judgment-at-the-centre)) to
-real updates.
+Next Steps) for pasting into Microsoft Teams. Saving updates to Raiden will replace that report
+([#49](https://github.com/sameera/ripples/issues/49)). It questions thin answers with the substance
+rubric in [`SKILL.md`](SKILL.md#the-substance-rubric).
 
 The engineer declares progress; the skill only asks. Claude sessions and GitHub activity decide
 *what to ask about* and never become a statement on their own.
@@ -14,7 +14,7 @@ Requires Claude Code, `gh` (authenticated), Node 22.18+, and optionally the `nex
 
 ```bash
 mkdir -p ~/.claude/skills
-cp -r pilot/dsu ~/.claude/skills/dsu
+cp -r skills/dsu ~/.claude/skills/dsu
 ```
 
 ## Run

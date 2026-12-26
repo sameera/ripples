@@ -3,10 +3,14 @@ product: Ripples
 document: MVP Roadmap
 version: 1.1.0
 last_updated: 2026-09-06
-status: proposed
+status: superseded
 ---
 
 # MVP Roadmap
+
+> **Superseded on 2026-12-26.** Ripples is now a local skill that saves to Raiden, with no
+> backend. See [`context.md`](context.md) and [`../system/stack.md`](../system/stack.md). Kept
+> for the reasoning behind the substance rubric, which `skills/dsu/SKILL.md` still applies.
 
 The MVP proves one thing: **an agent that refuses to accept a status update until it
 says something real.**

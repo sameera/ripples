@@ -4,63 +4,47 @@ Guidance for Claude Code when working in this repository.
 
 ## Project Overview
 
-Ripples is an open-source **AI Scrum Master** — an agent with long-term execution memory
-that checks in with a team daily, notices when work stops moving, and intervenes.
+Ripples is an open-source agent skill, `/dsu`. It interviews an engineer about their day in
+their own local AI harness, and saves the updates they approve to
+[Raiden](https://github.com/sameera/raiden). Raiden stores the updates and shows them to the team.
 
-See [`README.md`](README.md) for the product argument and
-[`docs/product/context.md`](docs/product/context.md) for personas, anti-goals, metrics and
-the v1 scope.
+See [`docs/product/context.md`](docs/product/context.md) for personas, anti-goals, metrics and
+the boundary with Raiden.
 
-**v2 is a clean slate.** The v1 tree (Nx monorepo, React 19, Fastify, DynamoDB) was removed
-in `b9389a0`. Do not carry v1 assumptions forward. Fastify is v2's HTTP framework by its own
-decision in [`docs/system/stack.md`](docs/system/stack.md), not by inheritance; everything
-else in that list is absent.
+**Ripples has no backend.** The earlier plans (the v1 web app, then a Strands agent on Amazon
+Bedrock AgentCore) are dropped. Older issues, `docs/product/roadmap-mvp.md` and
+`.nexus/discovery/` still describe them; do not carry their assumptions forward.
 
 ## Architecture
 
-Ripples is an [AWS Strands Agents](https://strandsagents.com/) agent in **TypeScript**,
-running on **Amazon Bedrock** and hosted on **Bedrock AgentCore Runtime**.
-
-Strands has no filesystem auto-discovery — the layout below is our convention, not the
-framework's:
-
-- `src/agent.ts` — the `Agent`, its `BedrockModel`, tools and system prompt.
-- `src/tools/*.ts` — one typed tool per file; Zod `inputSchema`.
-- `src/skills/<name>/SKILL.md` — on-demand procedures. Intervention logic belongs here,
-  never in the always-on system prompt, which costs context every turn.
-- `src/channels/*` — Microsoft Teams is the primary conversational surface. AWS provides
-  no managed Teams adapter; we host the messaging endpoint ourselves.
-- `src/server.ts` — the AgentCore Runtime contract: `GET /ping` and `POST /invocations`
-  on port 8080, packaged as an ARM64 container in ECR.
-- `schedules/*` — EventBridge Scheduler definitions; the daily loop lives here, in UTC.
-
-Conversation memory is **AgentCore Memory**, keyed by a `runtimeSessionId` derived from the
-conversation — never randomly generated. The product record — work items, ripples, signals,
-interventions, outcomes, playbooks — is separate application state and does **not** live in
-AgentCore Memory. Its persistence is not yet chosen.
+- `skills/dsu/SKILL.md` — the interview: evidence, questions, substance rubric, follow-ups.
+- `skills/dsu/scripts/*.ts` — helper scripts, run directly by Node.
+- `/dsu` in Claude Code runs the skill. `dsu` in a terminal will open Claude Code with `/dsu`
+  already running; it is not built yet.
+- Updates will go to Raiden's `POST /updates`. Today the skill still builds a Teams report and
+  sends nothing. [#49](https://github.com/sameera/ripples/issues/49) replaces that.
 
 ## Development
 
-The project is not yet scaffolded. It will be a plain Node 22+ TypeScript project:
+Requires Claude Code, `gh` (signed in) and Node 22.18+. There is no package to install, no
+build and no test runner yet.
 
 ```bash
-npm install @strands-agents/sdk @aws-sdk/client-bedrock-agentcore fastify zod
+mkdir -p ~/.claude/skills
+cp -r skills/dsu ~/.claude/skills/dsu
 ```
 
-Running locally means running the same Fastify server the container runs, with AWS
-credentials from the local profile. Update this section once the scaffold lands.
+Then run `/dsu` in Claude Code. If `~/.claude/skills/dsu` already exists, remove it before
+copying, or the copy lands inside it.
 
 ## Technical Patterns and Standards
 
-- **[Technology Stack](docs/system/stack.md)** — what is decided, and what is deliberately
-  still open. Read the "Open" section before assuming a database, frontend, test framework, or that
-  LangGraph is in play.
-- **[Agent Conduct](docs/system/standards/agent-conduct.md)** — the non-negotiable
-  constraints on when the agent may act, what it may infer, and what it must make visible.
-  Code that violates one of these is wrong regardless of quality.
-- **[Strands + AgentCore Runtime](docs/system/standards/strands-runtime.md)** — which
-  Strands or AgentCore primitive owns which job, and which platform affordances are
-  off-limits.
+- **[Technology Stack](docs/system/stack.md)** — what is decided and what is still open. Read
+  "Open" before assuming distribution, token storage or a test runner.
+- **[Agent Conduct](docs/system/standards/agent-conduct.md)** — what the skill may ask, infer
+  and offer. Code or skill text that violates it is wrong regardless of quality.
+- **[Raiden Client](docs/system/standards/raiden-client.md)** — how the skill signs in and
+  saves. Read before touching anything that calls Raiden.
 
 ## Code Style
 
